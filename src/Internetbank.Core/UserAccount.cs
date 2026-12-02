@@ -1,0 +1,16 @@
+namespace Internetbank.Core;
+
+public class UserAccount
+{
+    int? Id{get;set;}
+    string SSN{get;set;}
+    string FName{get;set;}
+    string LName{get;set;}
+    string Address{get;set;}
+    string Email{get;set;}
+    string PhoneNumber{get;set;}
+
+
+    //string Password{get;set;}
+    //USe in admin program only?
+}
