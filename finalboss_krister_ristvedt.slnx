@@ -1,0 +1,13 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Internetbank.Core/Internetbank.Core.csproj" />
+    <Project Path="src/Internetbank.Infrastructure/Internetbank.Infrastructure.csproj" />
+    <Project Path="src/Internetbank.UI/Internetbank.UI.csproj" />
+  </Folder>
+  <Folder Name="/tests/" />
+  <Folder Name="/tests/unittests/">
+    <Project Path="tests/unittests/Internetbank.Core.Tests/Internetbank.Core.Tests.csproj" />
+    <Project Path="tests/unittests/Internetbank.Infrastructure.Tests/Internetbank.Infrastructure.Tests.csproj" />
+    <Project Path="tests/unittests/Internetbank.UI.Tests/Internetbank.UI.Tests.csproj" />
+  </Folder>
+</Solution>
