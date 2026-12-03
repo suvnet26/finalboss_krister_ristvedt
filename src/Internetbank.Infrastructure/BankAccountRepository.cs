@@ -6,6 +6,11 @@ using Internetbank.Core;
 
 public class BankAccountRepository : IBankAccountRepository
 {
+    private readonly string _connectionString;
+    public BankAccountRepository(string connectionString)
+    {
+        _connectionString = connectionString;
+    }
     public IEnumerable<BankAccount> GetAll()
     {
         throw new NotImplementedException();
