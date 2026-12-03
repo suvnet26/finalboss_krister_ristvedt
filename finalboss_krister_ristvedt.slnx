@@ -5,9 +5,7 @@
     <Project Path="src/Internetbank.UI/Internetbank.UI.csproj" />
   </Folder>
   <Folder Name="/tests/" />
-  <Folder Name="/tests/unittests/">
-    <Project Path="tests/unittests/Internetbank.Core.Tests/Internetbank.Core.Tests.csproj" />
-    <Project Path="tests/unittests/Internetbank.Infrastructure.Tests/Internetbank.Infrastructure.Tests.csproj" />
-    <Project Path="tests/unittests/Internetbank.UI.Tests/Internetbank.UI.Tests.csproj" />
+  <Folder Name="/tests/Unittests/">
+    <Project Path="tests/Unittests/Unittests.csproj" />
   </Folder>
 </Solution>
