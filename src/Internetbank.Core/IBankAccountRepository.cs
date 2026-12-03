@@ -1,6 +1,6 @@
 namespace Internetbank.Core;
 
-public interface IBankAccountRepository
+public interface IBankAccountRepository : IRepository<BankAccount>
 {
-    string ShowAccountNumber(string AccountNumber);
+    
 }
