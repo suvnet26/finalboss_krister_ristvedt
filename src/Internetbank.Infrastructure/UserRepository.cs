@@ -5,19 +5,19 @@ using MySql.Data.MySqlClient;
 using Internetbank.Core.Entities;
 using Internetbank.Core.Interfaces;
 
-public class UserAccountRepository : IUserAccountRepository
+public class UserAccountRepository : IUserRepository
 {
     private readonly string _connectionString;
     public UserAccountRepository(string connectionString)
     {
         _connectionString = connectionString;
     }
-    public IEnumerable<UserAccount> GetAll()
+    public IEnumerable<User> GetAll()
     {
         throw new NotImplementedException();
     }
 
-    public UserAccount? GetById(int id)
+    public User? GetById(int id)
     {
         throw new NotImplementedException();
     }

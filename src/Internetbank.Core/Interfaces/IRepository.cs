@@ -1,5 +1,4 @@
 namespace Internetbank.Core.Interfaces;
-using Entities;
 
 public interface IRepository<T> where T : class
 {
