@@ -2,8 +2,7 @@
 using System.Data;
 using Dapper;
 using MySql.Data.MySqlClient;
-using Internetbank.Core.Entities;
-using Internetbank.Core.Interfaces;
+using Internetbank.Core;
 
 public class BankAccountRepository : IBankAccountRepository
 {
