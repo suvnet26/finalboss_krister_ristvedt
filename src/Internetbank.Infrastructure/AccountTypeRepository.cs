@@ -2,7 +2,8 @@ namespace Internetbank.Infrastructure;
 using System.Data;
 using Dapper;
 using MySql.Data.MySqlClient;
-using Internetbank.Core;
+using Internetbank.Core.Entities;
+using Internetbank.Core.Interfaces;
 
 public class AccountTypeRepository : IAccountTypeRepository
 {
