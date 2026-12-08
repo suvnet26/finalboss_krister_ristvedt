@@ -1,12 +1,12 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <ItemGroup>
-    <ProjectReference Include="..\Internetbank.Core\Internetbank.Core.csproj" />
+    <PackageReference Include="Dapper" Version="2.1.100" />
+    <PackageReference Include="MySql.Data" Version="26.10.0" />
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="Dapper" Version="2.1.100" />
-    <PackageReference Include="MySql.Data" Version="26.10.0" />
+    <ProjectReference Include="..\Internetbank.Core\Internetbank.Core.csproj" />
   </ItemGroup>
 
   <PropertyGroup>
