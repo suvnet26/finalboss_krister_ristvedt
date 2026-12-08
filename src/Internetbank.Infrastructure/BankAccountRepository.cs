@@ -14,27 +14,103 @@ public class BankAccountRepository : IBankAccountRepository
     }
     public IEnumerable<BankAccount> GetAll()
     {
-        throw new NotImplementedException();
+        using (IDbConnection dbConnection = new MySqlConnection(_connectionString))
+        {
+        string executeQuery = """
+        SELECT * FROM BankAccount;
+        """;
+        var bankaccounts = dbConnection.Query<BankAccount>(executeQuery);
+        return bankaccounts;
+        }
     }
 
     public BankAccount? GetById(int id)
     {
-        throw new NotImplementedException();
+        using (IDbConnection dbConnection = new MySqlConnection(_connectionString))
+        {
+            string executeQuery = "SELECT * FROM BankAccount WHERE Id = @Id";
+            var singleBankAccount = dbConnection.QueryFirstOrDefault<BankAccount>(executeQuery, new {Id = id});
+            return singleBankAccount;
+        }
     }
 
     public DateTime GetDateTimeValue(DateTime dateTimeValue)
     {
-        throw new NotImplementedException();
+        //Not used for BankAccount
+        throw new NotSupportedException("Not used for BankAccounts");
     }
 
-    public decimal GetDecimalValue(decimal decimalValue)
+    public decimal GetDecimalValue(int id)
     {
-        throw new NotImplementedException();
+        /*
+        using (IDbConnection dbConnection = new MySqlConnection(_connectionString))
+        {
+        string executeQuery = """
+        SELECT Balance FROM BankAccount WHERE ;
+        """;
+        var accountBalance = dbConnection.ExecuteScalar<decimal>(executeQuery);
+        return accountBalance;
+        }
+        */
+        throw new NotSupportedException("Wrong form to be used for BankAccount");
+    }
+    public BankAccount GetAccountByAccountNumber(string accountNumber)
+    {
+        using (IDbConnection dbConnection = new MySqlConnection(_connectionString))
+        {
+            string executeQuery = "SELECT * FROM BankAccount WHERE AccountNumber = @AccountNumber";
+            var singleBankAccount = dbConnection.QueryFirstOrDefault<BankAccount>(executeQuery, new {AccountNumber = accountNumber});
+            return singleBankAccount;
+        }
+    }
+    public decimal GetBalanceForAccount(string accountNumber)
+    {
+        using (IDbConnection dbConnection = new MySqlConnection(_connectionString))
+        {
+        string executeQuery = """
+        SELECT Balance FROM BankAccount WHERE AccountNumber = @AccountNumber;
+        """;
+        var accountBalance = dbConnection.QueryFirstOrDefault<decimal>(executeQuery, new {AccountNumber = accountNumber});
+        return accountBalance;
+        }
+    }
+    public string GetAccountTypeByAccountId(int id)
+    {
+        using (IDbConnection dbConnection = new MySqlConnection(_connectionString))
+        {
+        string executeQuery = """
+        SELECT at.Name FROM AccountType at
+        JOIN BankAccount ba ON ba.AccountTypeId = at.Id
+        WHERE ba.Id = @Id;
+        """;
+        var accountType = dbConnection.QueryFirstOrDefault<string>(executeQuery, new {Id = id});
+        return accountType;
+        }
+    }
+    public string GetAccountTypeByAccountNumber(string accountNumber)
+    {
+        using (IDbConnection dbConnection = new MySqlConnection(_connectionString))
+        {
+        string executeQuery = """
+        SELECT at.Name FROM AccountType at
+        JOIN BankAccount ba ON ba.AccountTypeId = at.Id 
+        WHERE AccountNumber = @AccountNumber;
+        """;
+        var accountType = dbConnection.QueryFirstOrDefault<string>(executeQuery, new {AccountNumber = accountNumber});
+        return accountType;
+        }
     }
 
     public int GetIntValue(int intValue)
     {
-        throw new NotImplementedException();
+        using (IDbConnection dbConnection = new MySqlConnection(_connectionString))
+        {
+        string executeQuery = """
+        SELECT Balance FROM BankAccount;
+        """;
+        var integerValue = dbConnection.ExecuteScalar<int>(executeQuery);
+        return integerValue;
+        }
     }
 
     public string GetStringValue(string textContent)
