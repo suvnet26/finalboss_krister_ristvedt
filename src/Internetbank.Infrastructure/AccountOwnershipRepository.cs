@@ -1,13 +1,27 @@
 namespace Internetbank.Infrastructure;
-
+using System.Data;
+using Dapper;
+using MySql.Data.MySqlClient;
 using Internetbank.Core.Entities;
 using Internetbank.Core.Interfaces;
 
 public class AccountOwnershipRepository : IAccountOwnership
 {
+    private readonly string _connectionString;
+    public AccountOwnershipRepository(string connectionString)
+    {
+        _connectionString = connectionString;
+    }
     public IEnumerable<AccountOwnership> GetAll()
     {
-        throw new NotSupportedException("Wrong form to be used for AccountOwnership");
+        using (IDbConnection dbConnection = new MySqlConnection(_connectionString))
+        {
+        string executeQuery = """
+        SELECT * FROM AccountOwnership;
+        """;
+        var accountOwnerships = dbConnection.Query<AccountOwnership>(executeQuery);
+        return accountOwnerships;
+        }
     }
 
     public AccountOwnership? GetById(int id)
