@@ -106,10 +106,11 @@ public class BankAccountRepository : IBankAccountRepository
         using (IDbConnection dbConnection = new MySqlConnection(_connectionString))
         {
         string executeQuery = """
-        SELECT Balance FROM BankAccount;
+        SELECT TransactionLimit FROM BankAccount;
         """;
         var integerValue = dbConnection.ExecuteScalar<int>(executeQuery);
-        return integerValue;
+        return integerValue; 
+        // ÄR DENNA OBSOLETE? ELLER FÖR TRANSACTIONLIMIT? KANSKE GÖRA TILL KLASSENS EGEN ISTÄLLET FÖR IREPOSITORY
         }
     }
 
