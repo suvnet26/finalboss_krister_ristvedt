@@ -7,5 +7,6 @@ public interface IBankAccountRepository : IRepository<BankAccount>
     decimal GetBalanceForAccount(string accountNumber);
     string GetAccountTypeByAccountId(int id);
     string GetAccountTypeByAccountNumber(string accountNumber);
+    int GetTransactionLimitByAccountNumber(string accountNumber);
     //string GetByName();
 }

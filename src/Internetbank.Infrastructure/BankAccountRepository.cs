@@ -101,16 +101,16 @@ public class BankAccountRepository : IBankAccountRepository
         }
     }
 
-    public int GetIntValue(int intValue)
+    public int GetTransactionLimitByAccountNumber(string accountNumber)
     {
         using (IDbConnection dbConnection = new MySqlConnection(_connectionString))
         {
         string executeQuery = """
-        SELECT TransactionLimit FROM BankAccount;
+        SELECT TransactionLimit FROM BankAccount
+        WHERE AccountNumber = @AccountNumber;
         """;
-        var integerValue = dbConnection.ExecuteScalar<int>(executeQuery);
-        return integerValue; 
-        // ÄR DENNA OBSOLETE? ELLER FÖR TRANSACTIONLIMIT? KANSKE GÖRA TILL KLASSENS EGEN ISTÄLLET FÖR IREPOSITORY
+        var transactionLimit = dbConnection.ExecuteScalar<int>(executeQuery);
+        return transactionLimit; 
         }
     }
 
@@ -124,22 +124,12 @@ public class BankAccountRepository : IBankAccountRepository
         throw new NotImplementedException();
     }
 
-    public void ShowDateTimeValue(DateTime dateTimeValue)
+    public string GetStringValue()
     {
         throw new NotImplementedException();
     }
 
-    public void ShowDecimalValue(decimal decimalValue)
-    {
-        throw new NotImplementedException();
-    }
-
-    public void ShowIntValue(int intValue)
-    {
-        throw new NotImplementedException();
-    }
-
-    public void ShowStringValue(string textContent)
+    public DateTime GetDateTimeValue()
     {
         throw new NotImplementedException();
     }
