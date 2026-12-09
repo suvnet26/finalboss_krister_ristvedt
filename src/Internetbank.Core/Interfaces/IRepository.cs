@@ -3,7 +3,6 @@ namespace Internetbank.Core.Interfaces;
 public interface IRepository<T> where T : class
 {
     string GetStringValue(); //Unusable?
-    int GetIntValue(int intValue);
     decimal GetDecimalValue(int id);
     DateTime GetDateTimeValue(); //Unusable?
     T? GetById(int id); //Glöm inte business logic som hindrar att man kan komma åt saker man inte bör, så som lösenord
