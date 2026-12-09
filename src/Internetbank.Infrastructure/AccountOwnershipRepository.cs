@@ -12,8 +12,20 @@ public class AccountOwnershipRepository : IAccountOwnership
     {
         _connectionString = connectionString;
     }
+    public List<(string, string, int)> ListAllOwners()
+    {
+        using (IDbConnection dbConnection = new MySqlConnection(_connectionString))
+        {
+        string executeQuery = """
+        CALL GetAllAccountOwners();
+        """;
+        var accountOwnerships = dbConnection.Query<(string, string, int)>(executeQuery).ToList();
+        return accountOwnerships;
+        }
+    }
     public IEnumerable<AccountOwnership> GetAll()
     {
+        
         using (IDbConnection dbConnection = new MySqlConnection(_connectionString))
         {
         string executeQuery = """
@@ -22,6 +34,7 @@ public class AccountOwnershipRepository : IAccountOwnership
         var accountOwnerships = dbConnection.Query<AccountOwnership>(executeQuery);
         return accountOwnerships;
         }
+
     }
 
     public AccountOwnership? GetById(int id)
@@ -32,6 +45,11 @@ public class AccountOwnershipRepository : IAccountOwnership
     public DateTime GetDateTimeValue(DateTime dateTimeValue)
     {
         throw new NotSupportedException("Wrong form to be used for AccountOwnership");
+    }
+
+    public DateTime GetDateTimeValue()
+    {
+        throw new NotImplementedException();
     }
 
     public decimal GetDecimalValue(int id)
@@ -47,6 +65,11 @@ public class AccountOwnershipRepository : IAccountOwnership
     public string GetStringValue(string textContent)
     {
         throw new NotSupportedException("Wrong form to be used for AccountOwnership");
+    }
+
+    public string GetStringValue()
+    {
+        throw new NotImplementedException();
     }
 
     public bool IsBoolTrue(bool boolValue)
