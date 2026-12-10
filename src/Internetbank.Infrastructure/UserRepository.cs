@@ -38,9 +38,16 @@ public class UserAccountRepository : IUserRepository
         throw new NotImplementedException();
     }
 
-    public Task<User?> GetUserByEmailAsync(string email)
+    public async Task<User?> GetUserByEmailAsync(string email)
     {
-        throw new NotSupportedException("Not supported");
+        using IDbConnection dbConnection = new MySqlConnection(_connectionString);
+        const string executeQuery = @"
+        SELECT Id, Email, Password, IsActive 
+        FROM User 
+        WHERE Email = @Email 
+        LIMIT 1;";
+
+        return await dbConnection.QuerySingleOrDefaultAsync<User>(executeQuery, new {Email = email});
     }
 
     public bool IsBoolTrue(bool boolValue)
