@@ -10,6 +10,7 @@ public class User
     string Email{get;set;} = string.Empty;
     string PhoneNumber{get;set;} = string.Empty;
     string Password{get;set;} = string.Empty;
+    bool IsActive{get;set;}
 
     //string Password{get;set;}
     //USe in admin program only?
