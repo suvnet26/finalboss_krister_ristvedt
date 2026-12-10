@@ -59,6 +59,6 @@ public class UserAccountRepository : IUserRepository
     {
         using IDbConnection dbConnection = new MySqlConnection(_connectionString);
         const string executeQuery = "UPDATE User SET Password = @NewHash WHERE Id = @UserId;";
-        return await dbConnection.ExecuteAsync(executeQuery, new {NewHash = newHash, UserId = userId});
+        await dbConnection.ExecuteAsync(executeQuery, new {NewHash = newHash, UserId = userId});
     }
 }
