@@ -38,8 +38,18 @@ public class UserAccountRepository : IUserRepository
         throw new NotImplementedException();
     }
 
+    public Task<User?> GetUserByEmailAsync(string email)
+    {
+        throw new NotSupportedException("Not supported");
+    }
+
     public bool IsBoolTrue(bool boolValue)
     {
         throw new NotImplementedException();
+    }
+
+    public Task UpdatePasswordHashAsync(int userId, string newHash)
+    {
+        throw new NotSupportedException("Not supported");
     }
 }
