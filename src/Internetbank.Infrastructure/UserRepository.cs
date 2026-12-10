@@ -55,8 +55,10 @@ public class UserAccountRepository : IUserRepository
         throw new NotImplementedException();
     }
 
-    public Task UpdatePasswordHashAsync(int userId, string newHash)
+    public async Task UpdatePasswordHashAsync(int userId, string newHash)
     {
-        throw new NotSupportedException("Not supported");
+        using IDbConnection dbConnection = new MySqlConnection(_connectionString);
+        const string executeQuery = "UPDATE User SET Password = @NewHash WHERE Id = @UserId;";
+        return await dbConnection.ExecuteAsync(executeQuery, new {NewHash = newHash, UserId = userId});
     }
 }
