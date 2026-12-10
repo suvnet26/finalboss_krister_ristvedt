@@ -12,6 +12,7 @@ public class UserAccountRepository : IUserRepository
     {
         _connectionString = connectionString;
     }
+
     public IEnumerable<User> GetAll()
     {
         throw new NotImplementedException();
@@ -22,47 +23,22 @@ public class UserAccountRepository : IUserRepository
         throw new NotImplementedException();
     }
 
-    public DateTime GetDateTimeValue(DateTime dateTimeValue)
+    public DateTime GetDateTimeValue()
     {
         throw new NotImplementedException();
     }
 
-    public decimal GetDecimalValue(decimal decimalValue)
+    public decimal GetDecimalValue(int id)
     {
         throw new NotImplementedException();
     }
 
-    public int GetIntValue(int intValue)
-    {
-        throw new NotImplementedException();
-    }
-
-    public string GetStringValue(string textContent)
+    public string GetStringValue()
     {
         throw new NotImplementedException();
     }
 
     public bool IsBoolTrue(bool boolValue)
-    {
-        throw new NotImplementedException();
-    }
-
-    public void ShowDateTimeValue(DateTime dateTimeValue)
-    {
-        throw new NotImplementedException();
-    }
-
-    public void ShowDecimalValue(decimal decimalValue)
-    {
-        throw new NotImplementedException();
-    }
-
-    public void ShowIntValue(int intValue)
-    {
-        throw new NotImplementedException();
-    }
-
-    public void ShowStringValue(string textContent)
     {
         throw new NotImplementedException();
     }
