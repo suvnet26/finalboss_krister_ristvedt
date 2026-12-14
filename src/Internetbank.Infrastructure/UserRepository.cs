@@ -17,7 +17,7 @@ public class UserAccountRepository : IUserRepository
     {
         const string executeQuery = @"
             INSERT INTO User (SSN, FName, LName, Address, Email, Phonenumber, Password, IsActive)
-            VALUES (@SSN, @FName, @LName, @Address, @Email, @Phonenumber, @Password, @IsActive);
+            VALUES (@SSN, @FName, @LName, @Address, @Email, @PhoneNumber, @Password, @IsActive);
             SELECT LAST_INSERT_ID();";
 
         using IDbConnection dbConnection = new MySqlConnection(_connectionString);
