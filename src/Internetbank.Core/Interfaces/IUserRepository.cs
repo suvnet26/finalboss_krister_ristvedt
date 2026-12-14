@@ -3,7 +3,8 @@ using Entities;
 
 public interface IUserRepository : IRepository<User>
 {
-    Task<User?> GetUserByEmailAsync(string email);
+    Task<User?> GetUserBySSNAsync(string ssn);
 
     Task UpdatePasswordHashAsync(int userId, string newHash);
+
 }
