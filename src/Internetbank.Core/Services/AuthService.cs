@@ -2,7 +2,7 @@ namespace Internetbank.Core.Services;
 using BCrypt.Net;
 using Interfaces;
 
-public class AuthService
+public class AuthService : IAuthService
 {
     private readonly IUserRepository _userRepository;
 
