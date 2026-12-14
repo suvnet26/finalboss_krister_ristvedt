@@ -54,7 +54,10 @@ public class UserAccountRepository : IUserRepository
         throw new NotImplementedException();
     }
 
-
+    public Task<User> RegisterUserAsync(string ssn, string fName, string lName, string address, string email, string phone, string plainPassword)
+    {
+        throw new NotImplementedException();
+    }
 
     public async Task UpdatePasswordHashAsync(int userId, string newHash)
     {
