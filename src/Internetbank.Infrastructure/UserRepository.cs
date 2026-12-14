@@ -5,10 +5,10 @@ using MySql.Data.MySqlClient;
 using Internetbank.Core.Entities;
 using Internetbank.Core.Interfaces;
 
-public class UserAccountRepository : IUserRepository
+public class UserRepository : IUserRepository
 {
     private readonly string _connectionString;
-    public UserAccountRepository(string connectionString)
+    public UserRepository(string connectionString)
     {
         _connectionString = connectionString;
     }
