@@ -11,9 +11,9 @@ public class AuthService
         _userRepository = userRepository;
     }
 
-    public async Task<bool> AuthAsync(string plainTextPassword, string email)
+    public async Task<bool> AuthAsync(string plainTextPassword, string ssn)
     {
-        var user = await _userRepository.GetUserByEmailAsync(email);
+        var user = await _userRepository.GetUserBySSNAsync(ssn);
 
         if (user==null || !user.IsActive)
         {
