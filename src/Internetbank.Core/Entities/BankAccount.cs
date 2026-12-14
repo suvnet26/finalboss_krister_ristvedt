@@ -2,7 +2,7 @@
 
 public class BankAccount
 {
-    int? Id{get;set;}
+    public int? Id{get;set;}
     public string AccountNumber{get;set;}
     public string Name{get;set;}
     public int AccountTypeId{get;set;}
