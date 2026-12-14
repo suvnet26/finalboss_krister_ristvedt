@@ -38,22 +38,23 @@ public class UserAccountRepository : IUserRepository
         throw new NotImplementedException();
     }
 
-    public async Task<User?> GetUserByEmailAsync(string email)
+    public async Task<User?> GetUserBySSNAsync(string ssn)
     {
         using IDbConnection dbConnection = new MySqlConnection(_connectionString);
         const string executeQuery = @"
-        SELECT Id, Email, Password, IsActive 
+        SELECT Id, SSN, FName, LName, Address, Email, Phonenumber, Password, IsActive
         FROM User 
-        WHERE Email = @Email 
-        LIMIT 1;";
+        WHERE SSN = @SSN;";
 
-        return await dbConnection.QuerySingleOrDefaultAsync<User>(executeQuery, new {Email = email});
+        return await dbConnection.QuerySingleOrDefaultAsync<User>(executeQuery, new {SSN = ssn});
     }
 
     public bool IsBoolTrue(bool boolValue)
     {
         throw new NotImplementedException();
     }
+
+
 
     public async Task UpdatePasswordHashAsync(int userId, string newHash)
     {
