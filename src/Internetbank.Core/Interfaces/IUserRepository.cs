@@ -4,6 +4,7 @@ using Entities;
 public interface IUserRepository : IRepository<User>
 {
     Task<User?> GetUserBySSNAsync(string ssn);
-
     Task UpdatePasswordHashAsync(int userId, string newHash);
+    Task<int> CreateUserAsync(User user); //As an int so that we use 'select last_insert_id' to get back the created Id
+    //As a task to stick with my Async theme
 }
