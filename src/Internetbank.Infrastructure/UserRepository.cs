@@ -13,6 +13,25 @@ public class UserAccountRepository : IUserRepository
         _connectionString = connectionString;
     }
 
+    public async Task<int> CreateUserAsync(User user)
+    {
+        const string executeQuery = @"
+            INSERT INTO User (SSN, FName, LName, Address, Email, Phonenumber, Password, IsActive)
+            VALUES (@SSN, @FName, @LName, @Address, @Email, @Phonenumber, @Password, @IsActive);
+            SELECT LAST_INSERT_ID();";
+
+        using IDbConnection dbConnection = new MySqlConnection(_connectionString);
+        try
+        {
+            return await dbConnection.ExecuteScalarAsync<int>(executeQuery, user);
+        }
+        catch (MySqlException ex) when (ex.Number == 1062) //The error code mean: Duplicate entry on UNIQUE row
+        {
+            throw new InvalidOperationException("A user with this SSN already exists.", ex);
+            //Also going to add a SSN duplicate check to the RegUserService method RegisterUserAsync to cover more bases
+        }
+    }
+
     public IEnumerable<User> GetAll()
     {
         throw new NotImplementedException();
