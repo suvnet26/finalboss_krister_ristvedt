@@ -36,8 +36,29 @@ public class RegUserService : IRegUserService
             IsActive = true
         };
 
-        user.Id = await _userRepository.CreateUserAsync(user);
+        var defaultAccount = new BankAccount
+        {
+            AccountNumber = GenerateAccountNumber(),
+            Name = "Personal_Account",
+            AccountTypeId = 1, 
+            Balance = 0.00m,
+            TransactionLimit = 25000,
+            IsActive = true
+        };
+
+        var ownership = new AccountOwnership
+        {
+            OwnerSlot = 1
+        };
+
+        //user.Id = await _userRepository.CreateUserAsync(user);
+        user.Id = await _userRepository.CreateUserWithStandardAccountAsync(user, defaultAccount, ownership);
         return user;
+    }
+    private static string GenerateAccountNumber()
+    {
+        var randomPart = Random.Shared.NextInt64(1_000_000_000, 9_999_999_999);
+        return randomPart.ToString();
     }
 }
 

@@ -32,6 +32,54 @@ public class UserAccountRepository : IUserRepository
         }
     }
 
+    public async Task<int> CreateUserWithStandardAccountAsync(User user, BankAccount defaultAccount, AccountOwnership ownership)
+    {
+        const string insertUserSql = @"
+            INSERT INTO User (SSN, FName, LName, Address, Email, Phonenumber, Password, IsActive)
+            VALUES (@SSN, @FName, @LName, @Address, @Email, @PhoneNumber, @Password, @IsActive);
+            SELECT LAST_INSERT_ID();";
+
+        const string insertAccountSql = @"
+            INSERT INTO BankAccount (AccountNumber, Name, AccountTypeId, Balance, TransactionLimit, IsActive)
+            VALUES (@AccountNumber, @Name, @AccountTypeId, @Balance, @TransactionLimit, @IsActive);
+            SELECT LAST_INSERT_ID();";
+
+        const string insertOwnershipSql = @"
+            INSERT INTO AccountOwnership (AccountId, UserId, OwnerSlot)
+            VALUES (@AccountId, @UserId, @OwnerSlot);";
+
+        using IDbConnection dbConnection = new MySqlConnection(_connectionString);
+        using IDbTransaction transaction = dbConnection.BeginTransaction();
+
+        try
+        {
+            int newUserId = await dbConnection.ExecuteScalarAsync<int>(insertUserSql, user, transaction: transaction);
+
+            int newAccountId = await dbConnection.ExecuteScalarAsync<int>(insertAccountSql, defaultAccount, transaction: transaction);
+
+            ownership.UserId = newUserId;
+            ownership.AccountId = newAccountId;
+
+            await dbConnection.ExecuteAsync(insertOwnershipSql, ownership, transaction: transaction);
+
+            transaction.Commit();
+
+            user.Id = newUserId;
+            defaultAccount.Id = newAccountId;
+            return newUserId;
+        }
+        catch (MySqlException ex) when (ex.Number == 1062)
+        {
+            transaction.Rollback();
+            throw new InvalidOperationException("Duplicate SSN or Account Number detected during registration.", ex);
+        }
+        catch
+        {
+            transaction.Rollback();
+            throw;
+        }
+    }
+
     public IEnumerable<User> GetAll()
     {
         throw new NotImplementedException();
