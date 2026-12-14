@@ -52,3 +52,7 @@
     --------------------------------------------------------------------------
 
 Avsluta med att skriva ner en eller två saker du kommer ändra i ditt projekt.
+
+1. Jag kommer att lyfta ur min hashning till en egen klass. 
+2. Jag kommer att implementera mer användning av Records i Infrastructure för hantering av databas returdata istället för med 
+    Dapper.
