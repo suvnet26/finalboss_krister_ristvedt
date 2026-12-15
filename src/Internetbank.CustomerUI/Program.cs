@@ -7,10 +7,9 @@ using Internetbank.Infrastructure;
 
 class Program
 {
-
     static async Task Main(string[] args)
     {
-        string connectionString = File.ReadLines("../connectionString.txt").First().Trim();
+        string connectionString = File.ReadLines("../connectionString.txt").First();
 
         IUserRepository userRepo = new UserRepository(connectionString);
         IPasswordHash passwordHash = new PasswordHash();
