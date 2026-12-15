@@ -7,7 +7,7 @@ using Internetbank.Infrastructure;
 
 class Program
 {
-    static async Task Main(string[] args)
+    public static async Task Main(string[] args)
     {
         string connectionString = File.ReadLines("../connectionString.txt").First();
 
