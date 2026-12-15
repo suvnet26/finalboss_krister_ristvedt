@@ -33,7 +33,9 @@ class Program
                 switch (Console.ReadLine())
                 {
                     case "1":
-                        currentUser = await HandleLoginAsync(authService, userRepo);
+                        currentUser = await HandleLoginAsync(authService, userRepo); 
+                        //Not sure if Bcrypt issue, implementation issue or db issue, cant login. Check when done 
+                        //implementing all features for the exercise!
                         break;
                     case "2":
                         await HandleRegisterAsync(userService);
