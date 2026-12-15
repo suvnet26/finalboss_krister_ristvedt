@@ -77,7 +77,7 @@ class Program
 
         try
         {
-            var validLogin = await authService.AuthAsync(ssn, password);
+            var validLogin = await authService.AuthAsync(password, ssn);
             if (!validLogin)
             {
                 Pause("Invalid credentials or inactive account.");
