@@ -32,7 +32,14 @@ public class CreditCardRepository : ICreditCardRepository
         return cardId;
     }
 
-    public Task<bool> DeleteCardAsync(int cardId, int userId) => throw new NotImplementedException();
+    public async Task<bool> DeleteCardAsync(int cardId, int userId)
+    {
+        using IDbConnection dbConnection = new MySqlConnection(_connectionString);
+        int affectedRow = await dbConnection.ExecuteAsync(
+            "DELETE FROM CreditCard WHERE Id = @Id AND UserId = @UserId;",
+            new { Id = cardId, UserId = userId });
+        return affectedRow > 0;
+    }
 
     public IEnumerable<CreditCard> GetAll() => throw new NotImplementedException();
     public CreditCard? GetById(int id) => throw new NotImplementedException();
