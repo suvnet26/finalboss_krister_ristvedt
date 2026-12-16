@@ -200,4 +200,10 @@ public class BankAccountRepository : IBankAccountRepository
         const string executeQuery = "SELECT COUNT(1) FROM AccountOwnership WHERE UserId = @UserId AND AccountId = @AccountId;";
         return await dbConnection.ExecuteScalarAsync<int>(executeQuery, new { UserId = userId, AccountId = accountId }) > 0;
     }
+    public async Task<bool> UserIsPrimaryAccountOwnerAsync(int userId, int accountId)
+    {
+        using IDbConnection dbConnection = new MySqlConnection(_connectionString);
+        const string executeQuery = "SELECT COUNT(1) FROM AccountOwnership WHERE UserId = @UserId AND AccountId = @AccountId AND OwnerSlot = 1;";
+        return await dbConnection.ExecuteScalarAsync<int>(executeQuery, new { UserId = userId, AccountId = accountId }) == 1;
+    }
 }

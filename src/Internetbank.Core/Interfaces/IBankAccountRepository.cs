@@ -14,4 +14,5 @@ public interface IBankAccountRepository : IRepository<BankAccount>
     Task<int> CreateAccountWithOwnershipAsync(BankAccount account, AccountOwnership ownership);
     Task<IEnumerable<AccountType>> GetAllAccountTypesAsync();
     Task<bool> UserOwnsAccountAsync(int userId, int accountId);
+    Task<bool> UserIsPrimaryAccountOwnerAsync(int userId, int accountId);
 }
