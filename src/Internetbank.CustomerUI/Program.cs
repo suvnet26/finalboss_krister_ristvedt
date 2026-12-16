@@ -16,6 +16,10 @@ class Program
         IPasswordHash passwordHash = new PasswordHash();
         IRegUserService userService = new RegUserService(userRepo, passwordHash);
         IAuthService authService = new AuthService(userRepo);
+        IBankAccountRepository accountRepo = new BankAccountRepository(connectionString);
+        ITransactionRepository transactionRepo = new TransactionRepository(connectionString);
+        ICreditCardRepository creditCardRepo = new CreditCardRepository(connectionString);
+        IBankingService bankingService = new BankingService(accountRepo, transactionRepo, creditCardRepo);
 
         User? currentUser = null;
 
@@ -38,7 +42,7 @@ class Program
                     case "1":
                         currentUser = await HandleLoginAsync(authService, userRepo);
                         //Not sure if Bcrypt issue, implementation issue or db issue, cant login. Check when done 
-                        //implementing all features for the exercise!
+                        //implementing all features for the exercise! - FIXED
                         break;
                     case "2":
                         await HandleRegisterAsync(userService);
