@@ -5,7 +5,7 @@ public class Transaction
     public int? Id{get;set;}
     public int? ToAccountId{get;set;}
     public int? FromAccountId{get;set;}
-    public int? ExternalAccount{get;set;}
+    public string? ExternalAccount{get;set;}
     public decimal Amount{get;set;}
     public string Message{get;set;}
     public DateTime TimeStamp{get;set;}
