@@ -2,8 +2,8 @@ namespace Internetbank.Core.Entities;
 
 public class AccountType
 {
-    int? Id{get;set;}
-    string Name{get;set;}
-    int TransactionLimit{get;set;}
-    decimal InterestRate{get;set;}
+    public int? Id{get;set;}
+    public string Name{get;set;}
+    public int TransactionLimit{get;set;}
+    public decimal InterestRate{get;set;}
 }
