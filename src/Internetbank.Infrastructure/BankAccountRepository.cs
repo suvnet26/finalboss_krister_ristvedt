@@ -152,9 +152,39 @@ public class BankAccountRepository : IBankAccountRepository
         return await dbConnection.QueryFirstOrDefaultAsync<BankAccount>("SELECT * FROM BankAccount WHERE AccountNumber = @AccountNumber AND IsActive = 1;", new { AccountNumber = accountNumber });
     }
 
-    public Task<int> CreateAccountWithOwnershipAsync(BankAccount account, AccountOwnership ownership)
+    public async Task<int> CreateAccountWithOwnershipAsync(BankAccount account, AccountOwnership ownership)
     {
-        throw new NotImplementedException();
+        const string insertAccountSQL = """
+            INSERT INTO BankAccount (AccountNumber, Name, AccountTypeId, Balance, TransactionLimit, IsActive)
+            VALUES (@AccountNumber, @Name, @AccountTypeId, @Balance, @TransactionLimit, @IsActive);
+            SELECT LAST_INSERT_ID();
+            """;
+
+        const string insertOwnershipSQL = """
+            INSERT INTO AccountOwnership (AccountId, UserId, OwnerSlot)
+            VALUES (@AccountId, @UserId, @OwnerSlot);
+            """;
+
+        using IDbConnection dbConnection = new MySqlConnection(_connectionString);
+        dbConnection.Open();
+        using IDbTransaction transaction = dbConnection.BeginTransaction();
+
+        try
+        {
+            int newAccountId = await dbConnection.ExecuteScalarAsync<int>(insertAccountSQL, account, transaction: transaction);
+            ownership.AccountId = newAccountId;
+
+            await dbConnection.ExecuteAsync(insertOwnershipSQL, ownership, transaction: transaction);
+            transaction.Commit();
+
+            account.Id = newAccountId;
+            return newAccountId;
+        }
+        catch
+        {
+            transaction.Rollback();
+            throw;
+        }
     }
 
     public Task<IEnumerable<AccountType>> GetAllAccountTypesAsync()
