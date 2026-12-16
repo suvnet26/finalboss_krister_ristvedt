@@ -133,4 +133,29 @@ public class BankAccountRepository : IBankAccountRepository
     {
         throw new NotImplementedException();
     }
+
+    public Task<IEnumerable<BankAccount>> GetAccountsByUserIdAsync(int userId)
+    {
+        throw new NotImplementedException();
+    }
+
+    public Task<BankAccount?> GetAccountByAccountNumberAsync(string accountNumber)
+    {
+        throw new NotImplementedException();
+    }
+
+    public Task<int> CreateAccountWithOwnershipAsync(BankAccount account, AccountOwnership ownership)
+    {
+        throw new NotImplementedException();
+    }
+
+    public Task<IEnumerable<AccountType>> GetAllAccountTypesAsync()
+    {
+        throw new NotImplementedException();
+    }
+
+    public Task<bool> UserOwnsAccountAsync(int userId, int accountId)
+    {
+        throw new NotImplementedException();
+    }
 }
