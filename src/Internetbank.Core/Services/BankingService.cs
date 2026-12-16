@@ -39,10 +39,7 @@ public class BankingService : IBankingService
 
     public async Task<IEnumerable<BankAccount>> GetUserAccountsAsync(int userId) => await _accountRepo.GetAccountsByUserIdAsync(userId);
 
-    public Task<IEnumerable<CreditCard>> GetUserCreditCardsAsync(int userId)
-    {
-        throw new NotImplementedException();
-    }
+    public async Task<IEnumerable<CreditCard>> GetUserCreditCardsAsync(int userId) => await _creditCardRepo.GetCardsByUserIdAsync(userId);
 
     public Task<CreditCard> IssueCreditCardAsync(int userId, int accountId)
     {
