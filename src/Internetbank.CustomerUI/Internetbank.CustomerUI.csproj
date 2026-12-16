@@ -10,7 +10,6 @@
   <ItemGroup>
     <ProjectReference Include="..\Internetbank.Core\Internetbank.Core.csproj" />
     <ProjectReference Include="..\Internetbank.Infrastructure\Internetbank.Infrastructure.csproj" />
-    <ProjectReference Include="..\Internetbank.UI.Tests\Internetbank.UI.Tests.csproj" />
   </ItemGroup>
 
   <ItemGroup>
