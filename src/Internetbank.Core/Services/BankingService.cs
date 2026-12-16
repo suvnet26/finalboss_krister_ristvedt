@@ -25,9 +25,12 @@ public class BankingService : IBankingService
             throw new InvalidOperationException("Credit card does not exist, or you are not its owner.");
     }
 
-    public Task<IEnumerable<Transaction>> GetAccountTransactionsAsync(int userId, int accountId)
+    public async Task<IEnumerable<Transaction>> GetAccountTransactionsAsync(int userId, int accountId)
     {
-        throw new NotImplementedException();
+        if (!await _accountRepo.UserOwnsAccountAsync(userId, accountId))
+            throw new UnauthorizedAccessException("You may not access this account.");
+
+        return await _transactionRepo.GetTransactionsByAccountIdAsync(accountId);
     }
 
     public Task<string> GetAccountTypeNameAsync(int accountTypeId)
