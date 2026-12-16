@@ -41,9 +41,21 @@ public class BankingService : IBankingService
 
     public async Task<IEnumerable<CreditCard>> GetUserCreditCardsAsync(int userId) => await _creditCardRepo.GetCardsByUserIdAsync(userId);
 
-    public Task<CreditCard> IssueCreditCardAsync(int userId, int accountId)
+    public async Task<CreditCard> IssueCreditCardAsync(int userId, int accountId)
     {
-        throw new NotImplementedException();
+        if (!await _accountRepo.UserOwnsAccountAsync(userId, accountId))
+            throw new UnauthorizedAccessException("You can only link a credit card to an account you own.");
+
+        var card = new CreditCard
+        {
+            UserId = userId,
+            AccountId = accountId,
+            CardNumber = $"4532{Random.Shared.NextInt64(100_000_000_000, 999_999_999_999)}", //being able to separeate the numbers made this so much easier to read. :D And is the clearing/first numbers correct? Check if you have time
+            ExpiresAt = DateTime.Today.AddYears(3) //double-check so we don't try to add hours, minutes and seconds to the database here
+        };
+
+        await _creditCardRepo.CreateCardAsync(card);
+        return card;
     }
 
     public Task<BankAccount> OpenNewAccountAsync(int userId, string accountName, int accountTypeId)
