@@ -83,8 +83,34 @@ public class BankingService : IBankingService
         return newAccount;
     }
 
-    public Task TransferMoneyAsync(int userId, string fromAccountNumber, string toAccountNumber, decimal amount, string message, bool isExternal)
+    public async Task TransferMoneyAsync(int userId, string fromAccountNumber, string toAccountNumber, decimal amount, string message, bool isExternal)
     {
-        throw new NotImplementedException();
+        if (amount <= 0)
+            throw new ArgumentException("Transfer amount must be greater than 0."); //I don't like making if this way(i like brackets :3), but it saves time....
+        if (string.IsNullOrWhiteSpace(toAccountNumber))
+            throw new ArgumentException("Recipient account number is required.");
+
+        var fromAccount = await _accountRepo.GetAccountByAccountNumberAsync(fromAccountNumber.Trim())
+            ?? throw new InvalidOperationException("Could not find sender account.");
+
+        if (!fromAccount.Id.HasValue || !await _accountRepo.UserOwnsAccountAsync(userId, fromAccount.Id.Value))
+            throw new UnauthorizedAccessException("You do not own the source account."); //read up a bit more about HasValue and nullable class objects!
+
+        string cleanMessage = string.IsNullOrWhiteSpace(message) ? "Transfer" : message.Trim();
+
+        if (isExternal)
+        {
+            await _transactionRepo.TransferExternalAsync(fromAccount.Id.Value, toAccountNumber.Trim(), amount, cleanMessage); //Again, read up more about nullable class objects and class.property.Value/HasValue!
+        }
+        else
+        {
+            var toAccount = await _accountRepo.GetAccountByAccountNumberAsync(toAccountNumber.Trim())
+                ?? throw new InvalidOperationException("Recipient internal account was not found.");
+
+            if (fromAccount.Id == toAccount.Id)
+                throw new InvalidOperationException("Cannot transfer money to the exact same account.");
+
+            await _transactionRepo.TransferInternalAsync(fromAccount.Id.Value, toAccount.Id!.Value, amount, cleanMessage); //Got help from gemini for this one, but we've gone through it in class(the .Id!.Value) but I cant remember much about it
+        }
     }
 }
