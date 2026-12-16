@@ -13,7 +13,24 @@ public class CreditCardRepository : ICreditCardRepository
         _connectionString = connectionString;
     }
 
-    public Task<int> CreateCardAsync(CreditCard card) => throw new NotImplementedException();
+    public async Task<int> CreateCardAsync(CreditCard card)
+    {
+        using IDbConnection dbConnection = new MySqlConnection(_connectionString);
+        const string executeQuery = """
+            INSERT INTO CreditCard (AccountId, UserId, CardNumber, ExpiresAt)
+            VALUES (@AccountId, @UserId, @CardNumber, @ExpiresAt);
+            SELECT LAST_INSERT_ID();
+            """;
+        int cardId = await dbConnection.ExecuteScalarAsync<int>(executeQuery, new
+        {
+            card.AccountId,
+            card.UserId,
+            card.CardNumber,
+            ExpiresAt = card.ExpiresAt.ToString("yyyy-MM-dd")
+        });
+        card.Id = cardId; //Is this neccessary?
+        return cardId;
+    }
 
     public Task<bool> DeleteCardAsync(int cardId, int userId) => throw new NotImplementedException();
 
