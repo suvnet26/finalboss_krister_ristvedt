@@ -194,8 +194,10 @@ public class BankAccountRepository : IBankAccountRepository
         return await dbConnection.QueryAsync<AccountType>("SELECT Id, Name, TransactionLimit, InterestRate FROM AccountType ORDER BY Id;");
     }
 
-    public Task<bool> UserOwnsAccountAsync(int userId, int accountId)
+    public async Task<bool> UserOwnsAccountAsync(int userId, int accountId)
     {
-        throw new NotImplementedException();
+        using IDbConnection dbConnection = new MySqlConnection(_connectionString);
+        const string executeQuery = "SELECT COUNT(1) FROM AccountOwnership WHERE UserId = @UserId AND AccountId = @AccountId;";
+        return await dbConnection.ExecuteScalarAsync<int>(executeQuery, new { UserId = userId, AccountId = accountId }) > 0;
     }
 }
