@@ -192,6 +192,61 @@ class Program
             Pause($"Transfer failed: {ex.Message}");
         }
     }
+    static async Task HandleTransactionHistoryAsync(IBankingService bankingService, int userId)
+    {
+        Console.Clear();
+        Console.WriteLine("--- TRANSACTION HISTORY ---");
+
+        try
+        {
+            var accounts = (await bankingService.GetUserAccountsAsync(userId)).ToList();
+            if (!accounts.Any())
+            {
+                Pause("You have no accounts.");
+                return;
+            }
+
+            for (int i = 0; i < accounts.Count; i++)
+            {
+                Console.WriteLine($"{i + 1}. {accounts[i].Name} [{accounts[i].AccountNumber}] (Balance: {accounts[i].Balance} SEK)");
+            }
+
+            if (!int.TryParse(Prompt("\nSelect account to view history: "), out int idx) || idx < 1 || idx > accounts.Count)
+            {
+                Pause("Invalid selection.");
+                return;
+            }
+
+            var selected = accounts[idx - 1];
+            var transactions = (await bankingService.GetAccountTransactionsAsync(userId, selected.Id!.Value)).ToList();
+
+            Console.Clear();
+            Console.WriteLine($"--- TRANSACTIONS FOR {selected.Name.ToUpper()} [{selected.AccountNumber}] ---");
+
+            if (!transactions.Any())
+            {
+                Console.WriteLine("No transactions recorded for this account yet.");
+            }
+            else
+            {
+                foreach (var tx in transactions)
+                {
+                    string direction = tx.IsIncoming ? "+" : "-";
+                    string counterparty = !string.IsNullOrWhiteSpace(tx.ExternalAccount)
+                        ? $"External ({tx.ExternalAccount})"
+                        : (tx.IsIncoming ? $"From Acc #{tx.FromAccountId}" : $"To Acc #{tx.ToAccountId}");
+
+                    Console.WriteLine($"{tx.TimeStamp:yyyy-MM-dd HH:mm} | {direction}{tx.Amount} SEK | {counterparty} | \"{tx.Message}\" | Balance after: {tx.BalanceAtTransaction} SEK");
+                } //This foreach made me cry ;(
+            }
+
+            Pause("");
+        }
+        catch (Exception ex)
+        {
+            Pause($"Could not load history: {ex.Message}");
+        }
+    }
     static async Task<User?> HandleLoginAsync(IAuthService authService, IUserRepository userRepository)
     {
         Console.Clear();
