@@ -18,9 +18,11 @@ public class BankingService : IBankingService
         _creditCardRepo = creditCardRepo;
     }
 
-    public Task CancelCreditCardAsync(int userId, int cardId)
+    public async Task CancelCreditCardAsync(int userId, int cardId)
     {
-        throw new NotImplementedException();
+        bool deleted = await _creditCardRepo.DeleteCardAsync(cardId, userId);
+        if (!deleted)
+            throw new InvalidOperationException("Credit card does not exist, or you are not its owner.");
     }
 
     public Task<IEnumerable<Transaction>> GetAccountTransactionsAsync(int userId, int accountId)
