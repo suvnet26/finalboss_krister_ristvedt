@@ -109,7 +109,7 @@ public class BankAccountRepository : IBankAccountRepository
         SELECT TransactionLimit FROM BankAccount
         WHERE AccountNumber = @AccountNumber;
         """;
-        var transactionLimit = dbConnection.ExecuteScalar<int>(executeQuery);
+        var transactionLimit = dbConnection.ExecuteScalar<int>(executeQuery, new {AccountNumber = accountNumber});
         return transactionLimit; 
         }
     }
