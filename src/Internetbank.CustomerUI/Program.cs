@@ -54,10 +54,10 @@ class Program
             else
             {
                 Console.WriteLine($"=== WELCOME, {currentUser.FName.ToUpper()} {currentUser.LName.ToUpper()} ===");
-                Console.WriteLine("1. View my accounts & balances (Coming soon)");
-                Console.WriteLine("2. Transfer money (Coming soon)");
-                Console.WriteLine("3. View transaction history (Coming soon)");
-                Console.WriteLine("4. My credit cards (Coming soon)");
+                Console.WriteLine("1. View my accounts & balances");
+                Console.WriteLine("2. Transfer money");
+                Console.WriteLine("3. View transaction history");
+                Console.WriteLine("4. My credit cards");
                 Console.WriteLine("0. Log out");
                 Console.Write("\nChoice: ");
 
