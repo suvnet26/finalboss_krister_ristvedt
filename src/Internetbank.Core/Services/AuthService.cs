@@ -1,4 +1,5 @@
 namespace Internetbank.Core.Services;
+
 using BCrypt.Net;
 using Interfaces;
 
@@ -15,7 +16,7 @@ public class AuthService : IAuthService
     {
         var user = await _userRepository.GetUserBySSNAsync(ssn);
 
-        if (user==null || !user.IsActive)
+        if (user == null || !user.IsActive)
         {
             return false;
         }

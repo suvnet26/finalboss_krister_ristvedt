@@ -1,4 +1,5 @@
 namespace Internetbank.Infrastructure;
+
 using System.Data;
 using Dapper;
 using MySql.Data.MySqlClient;
@@ -114,7 +115,7 @@ public class UserRepository : IUserRepository
         FROM User 
         WHERE SSN = @SSN;";
 
-        return await dbConnection.QuerySingleOrDefaultAsync<User>(executeQuery, new {SSN = ssn});
+        return await dbConnection.QuerySingleOrDefaultAsync<User>(executeQuery, new { SSN = ssn });
     }
 
     public bool IsBoolTrue(bool boolValue)
@@ -126,6 +127,6 @@ public class UserRepository : IUserRepository
     {
         using IDbConnection dbConnection = new MySqlConnection(_connectionString);
         const string executeQuery = "UPDATE User SET Password = @NewHash WHERE Id = @UserId;";
-        await dbConnection.ExecuteAsync(executeQuery, new {NewHash = newHash, UserId = userId});
+        await dbConnection.ExecuteAsync(executeQuery, new { NewHash = newHash, UserId = userId });
     }
 }

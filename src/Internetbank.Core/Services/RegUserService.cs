@@ -1,4 +1,5 @@
 namespace Internetbank.Core.Services;
+
 using Entities;
 using Interfaces;
 
@@ -40,7 +41,7 @@ public class RegUserService : IRegUserService
         {
             AccountNumber = GenerateAccountNumber(),
             Name = "Personal_Account",
-            AccountTypeId = 1, 
+            AccountTypeId = 1,
             Balance = 0.00m,
             TransactionLimit = 25000,
             IsActive = true

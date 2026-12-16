@@ -1,4 +1,5 @@
 ﻿namespace Internetbank.Infrastructure;
+
 using System.Data;
 using Dapper;
 using MySql.Data.MySqlClient;
@@ -16,11 +17,11 @@ public class BankAccountRepository : IBankAccountRepository
     {
         using (IDbConnection dbConnection = new MySqlConnection(_connectionString))
         {
-        string executeQuery = """
+            string executeQuery = """
         SELECT * FROM BankAccount;
         """;
-        var bankaccounts = dbConnection.Query<BankAccount>(executeQuery);
-        return bankaccounts;
+            var bankaccounts = dbConnection.Query<BankAccount>(executeQuery);
+            return bankaccounts;
         }
     }
 
@@ -29,7 +30,7 @@ public class BankAccountRepository : IBankAccountRepository
         using (IDbConnection dbConnection = new MySqlConnection(_connectionString))
         {
             string executeQuery = "SELECT * FROM BankAccount WHERE Id = @Id";
-            var singleBankAccount = dbConnection.QueryFirstOrDefault<BankAccount>(executeQuery, new {Id = id});
+            var singleBankAccount = dbConnection.QueryFirstOrDefault<BankAccount>(executeQuery, new { Id = id });
             return singleBankAccount;
         }
     }
@@ -59,7 +60,7 @@ public class BankAccountRepository : IBankAccountRepository
         using (IDbConnection dbConnection = new MySqlConnection(_connectionString))
         {
             string executeQuery = "SELECT * FROM BankAccount WHERE AccountNumber = @AccountNumber";
-            var singleBankAccount = dbConnection.QueryFirstOrDefault<BankAccount>(executeQuery, new {AccountNumber = accountNumber});
+            var singleBankAccount = dbConnection.QueryFirstOrDefault<BankAccount>(executeQuery, new { AccountNumber = accountNumber });
             return singleBankAccount;
         }
     }
@@ -67,37 +68,37 @@ public class BankAccountRepository : IBankAccountRepository
     {
         using (IDbConnection dbConnection = new MySqlConnection(_connectionString))
         {
-        string executeQuery = """
+            string executeQuery = """
         SELECT Balance FROM BankAccount WHERE AccountNumber = @AccountNumber;
         """;
-        var accountBalance = dbConnection.QueryFirstOrDefault<decimal>(executeQuery, new {AccountNumber = accountNumber});
-        return accountBalance;
+            var accountBalance = dbConnection.QueryFirstOrDefault<decimal>(executeQuery, new { AccountNumber = accountNumber });
+            return accountBalance;
         }
     }
     public string GetAccountTypeByAccountId(int id)
     {
         using (IDbConnection dbConnection = new MySqlConnection(_connectionString))
         {
-        string executeQuery = """
+            string executeQuery = """
         SELECT at.Name FROM AccountType at
         JOIN BankAccount ba ON ba.AccountTypeId = at.Id
         WHERE ba.Id = @Id;
         """;
-        var accountType = dbConnection.QueryFirstOrDefault<string>(executeQuery, new {Id = id});
-        return accountType;
+            var accountType = dbConnection.QueryFirstOrDefault<string>(executeQuery, new { Id = id });
+            return accountType;
         }
     }
     public string GetAccountTypeByAccountNumber(string accountNumber)
     {
         using (IDbConnection dbConnection = new MySqlConnection(_connectionString))
         {
-        string executeQuery = """
+            string executeQuery = """
         SELECT at.Name FROM AccountType at
         JOIN BankAccount ba ON ba.AccountTypeId = at.Id 
         WHERE AccountNumber = @AccountNumber;
         """;
-        var accountType = dbConnection.QueryFirstOrDefault<string>(executeQuery, new {AccountNumber = accountNumber});
-        return accountType;
+            var accountType = dbConnection.QueryFirstOrDefault<string>(executeQuery, new { AccountNumber = accountNumber });
+            return accountType;
         }
     }
 
@@ -105,12 +106,12 @@ public class BankAccountRepository : IBankAccountRepository
     {
         using (IDbConnection dbConnection = new MySqlConnection(_connectionString))
         {
-        string executeQuery = """
+            string executeQuery = """
         SELECT TransactionLimit FROM BankAccount
         WHERE AccountNumber = @AccountNumber;
         """;
-        var transactionLimit = dbConnection.ExecuteScalar<int>(executeQuery, new {AccountNumber = accountNumber});
-        return transactionLimit; 
+            var transactionLimit = dbConnection.ExecuteScalar<int>(executeQuery, new { AccountNumber = accountNumber });
+            return transactionLimit;
         }
     }
 
@@ -187,7 +188,7 @@ public class BankAccountRepository : IBankAccountRepository
         }
     }
 
-public async Task<IEnumerable<AccountType>> GetAllAccountTypesAsync()
+    public async Task<IEnumerable<AccountType>> GetAllAccountTypesAsync()
     {
         using IDbConnection dbConnection = new MySqlConnection(_connectionString);
         return await dbConnection.QueryAsync<AccountType>("SELECT Id, Name, TransactionLimit, InterestRate FROM AccountType ORDER BY Id;");

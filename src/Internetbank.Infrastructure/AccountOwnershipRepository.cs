@@ -1,4 +1,5 @@
 namespace Internetbank.Infrastructure;
+
 using System.Data;
 using Dapper;
 using MySql.Data.MySqlClient;
@@ -16,23 +17,23 @@ public class AccountOwnershipRepository : IAccountOwnership
     {
         using (IDbConnection dbConnection = new MySqlConnection(_connectionString))
         {
-        string executeQuery = """
+            string executeQuery = """
         CALL GetAllAccountOwners();
         """;
-        var accountOwnerships = dbConnection.Query<(string, string, int)>(executeQuery).ToList();
-        return accountOwnerships;
+            var accountOwnerships = dbConnection.Query<(string, string, int)>(executeQuery).ToList();
+            return accountOwnerships;
         }
     }
     public IEnumerable<AccountOwnership> GetAll()
     {
-        
+
         using (IDbConnection dbConnection = new MySqlConnection(_connectionString))
         {
-        string executeQuery = """
+            string executeQuery = """
         SELECT * FROM AccountOwnership;
         """;
-        var accountOwnerships = dbConnection.Query<AccountOwnership>(executeQuery);
-        return accountOwnerships;
+            var accountOwnerships = dbConnection.Query<AccountOwnership>(executeQuery);
+            return accountOwnerships;
         }
 
     }
