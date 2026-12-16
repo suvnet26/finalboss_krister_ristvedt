@@ -65,10 +65,16 @@ class Program
                 switch (Console.ReadLine())
                 {
                     case "1":
+                        await HandleAccountsMenuAsync(bankingService, accountRepo, currentUser.Id!.Value);
+                        break;
                     case "2":
+                        await HandleTransferAsync(bankingService, currentUser.Id!.Value);
+                        break;
                     case "3":
+                        await HandleTransactionHistoryAsync(bankingService, currentUser.Id!.Value);
+                        break;
                     case "4":
-                        Pause("One day when I am a big developer, there will be content here. :)");
+                        await HandleCreditCardsAsync(bankingService, currentUser.Id!.Value);
                         break;
                     case "0":
                         currentUser = null;
