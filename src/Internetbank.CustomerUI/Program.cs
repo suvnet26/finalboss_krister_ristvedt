@@ -77,6 +77,62 @@ class Program
         }
     }
 
+    static async Task HandleAccountsMenuAsync(IBankingService bankingService, IBankAccountRepository accountRepo, int userId)
+    {
+        while (true)
+        {
+            Console.Clear();
+            Console.WriteLine("--- MY ACCOUNTS & BALANCES ---");
+            var accounts = (await bankingService.GetUserAccountsAsync(userId)).ToList();
+
+            if (!accounts.Any())
+            {
+                Console.WriteLine("No active accounts found.");
+            }
+            else
+            {
+                foreach (var acc in accounts)
+                {
+                    string typeName = acc.Id.HasValue ? accountRepo.GetAccountTypeByAccountId(acc.Id.Value) : "Standard";
+                    Console.WriteLine($"[{acc.AccountNumber}] {acc.Name} ({typeName}) | Balance: {acc.Balance} SEK | Limit: {acc.TransactionLimit} SEK");
+                }
+            }
+
+            Console.WriteLine("\n1. Open a new bank account");
+            Console.WriteLine("0. Back to main menu");
+            Console.Write("\nChoice: ");
+
+            var choice = Console.ReadLine()?.Trim(); //I'm learning more about nullables than I want to at night
+            if (choice == "0") return;
+
+            if (choice == "1")
+            {
+                try
+                {
+                    var types = (await bankingService.GetAvailableAccountTypesAsync()).ToList();
+                    Console.WriteLine("\nAvailable Account Types:");
+                    foreach (var t in types)
+                    {
+                        Console.WriteLine($"{t.Id}. {t.Name} (Interest: {t.InterestRate}%, Limit: {t.TransactionLimit} SEK)");
+                    }
+
+                    if (!int.TryParse(Prompt("Select Account Type ID: "), out int typeId))
+                    {
+                        Pause("Invalid Account Type ID.");
+                        continue;
+                    }
+
+                    string name = Prompt("Account Name (e.g., Savings, Personal etc): ");
+                    var created = await bankingService.OpenNewAccountAsync(userId, name, typeId);
+                    Pause($"Account '{created.Name}' created! Account Number: {created.AccountNumber}");
+                }
+                catch (Exception ex)
+                {
+                    Pause($"Could not create account: {ex.Message}");
+                }
+            }
+        }
+    }
     static async Task<User?> HandleLoginAsync(IAuthService authService, IUserRepository userRepository)
     {
         Console.Clear();
