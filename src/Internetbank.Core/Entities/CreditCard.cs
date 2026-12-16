@@ -5,6 +5,6 @@ public class CreditCard
     public int Id{get;set;}
     public int AccountId{get; set;}
     public int UserId{get;set;}
-    public string CardNumber{get;set;}
+    public string CardNumber{get;set;} = string.Empty;
     public DateOnly ExpiresAt{get;set;}
 }
