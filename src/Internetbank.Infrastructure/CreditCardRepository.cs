@@ -44,7 +44,17 @@ public class CreditCardRepository : ICreditCardRepository
     public IEnumerable<CreditCard> GetAll() => throw new NotImplementedException();
     public CreditCard? GetById(int id) => throw new NotImplementedException();
 
-    public Task<IEnumerable<CreditCard>> GetCardsByUserIdAsync(int userId) => throw new NotImplementedException();
+    public async Task<IEnumerable<CreditCard>> GetCardsByUserIdAsync(int userId)
+    {
+        using IDbConnection dbConnection = new MySqlConnection(_connectionString);
+        const string executeQuery = """
+            SELECT Id, AccountId, UserId, CardNumber, ExpiresAt
+            FROM CreditCard
+            WHERE UserId = @UserId
+            ORDER BY Id;
+            """;
+        return await dbConnection.QueryAsync<CreditCard>(executeQuery, new { UserId = userId });
+    }
 
     public DateTime GetDateTimeValue() => throw new NotImplementedException();
     public decimal GetDecimalValue(int id) => throw new NotImplementedException();
