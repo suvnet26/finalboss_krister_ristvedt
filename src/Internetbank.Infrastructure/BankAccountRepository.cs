@@ -146,9 +146,10 @@ public class BankAccountRepository : IBankAccountRepository
         return await dbConnection.QueryAsync<BankAccount>(executeQuery, new { UserId = userId });
     }
 
-    public Task<BankAccount?> GetAccountByAccountNumberAsync(string accountNumber)
+    public async Task<BankAccount?> GetAccountByAccountNumberAsync(string accountNumber)
     {
-        throw new NotImplementedException();
+        using IDbConnection dbConnection = new MySqlConnection(_connectionString);
+        return await dbConnection.QueryFirstOrDefaultAsync<BankAccount>("SELECT * FROM BankAccount WHERE AccountNumber = @AccountNumber AND IsActive = 1;", new { AccountNumber = accountNumber });
     }
 
     public Task<int> CreateAccountWithOwnershipAsync(BankAccount account, AccountOwnership ownership)
