@@ -23,9 +23,17 @@ public class TransactionRepository : ITransactionRepository
     public decimal GetDecimalValue(int id) => throw new NotImplementedException();
     public string GetStringValue() => throw new NotImplementedException();
 
-    public Task<IEnumerable<Transaction>> GetTransactionsByAccountIdAsync(int accountId)
+    public async Task<IEnumerable<Transaction>> GetTransactionsByAccountIdAsync(int accountId)
     {
-        throw new NotImplementedException();
+        using IDbConnection dbConnection = new MySqlConnection(_connectionString);
+        const string executeQuery = """
+            SELECT Id, ToAccountId, FromAccountId, ExternalAccount, Amount, Message, TimeStamp, IsIncoming, BalanceAtTransaction
+            FROM Transaction
+            WHERE (FromAccountId = @AccountId AND IsIncoming = 0)
+               OR (ToAccountId = @AccountId AND IsIncoming = 1)
+            ORDER BY TimeStamp DESC, Id DESC;
+            """;
+        return await dbConnection.QueryAsync<Transaction>(executeQuery, new { AccountId = accountId });
     }
 
     public bool IsBoolTrue(bool boolValue) => throw new NotImplementedException();
