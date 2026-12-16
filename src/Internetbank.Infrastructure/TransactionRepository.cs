@@ -35,8 +35,71 @@ public class TransactionRepository : ITransactionRepository
         throw new NotImplementedException();
     }
 
-    public Task TransferInternalAsync(int fromAccountId, int toAccountId, decimal amount, string message)
+    public async Task TransferInternalAsync(int fromAccountId, int toAccountId, decimal amount, string message)
     {
-        throw new NotImplementedException();
+        using IDbConnection dbConnection = new MySqlConnection(_connectionString);
+        dbConnection.Open();
+        using IDbTransaction transactionX = dbConnection.BeginTransaction();
+
+        try
+        {
+            var sender = await dbConnection.QuerySingleOrDefaultAsync<BankAccount>("SELECT * FROM BankAccount WHERE Id = @Id FOR UPDATE;", new { Id = fromAccountId }, transaction: transactionX);
+
+            var receiver = await dbConnection.QuerySingleOrDefaultAsync<BankAccount>("SELECT * FROM BankAccount WHERE Id = @Id FOR UPDATE;", new { Id = toAccountId }, transaction: transactionX);
+            //"Locking" down both rows to prevent race conditions and to verify balance and transaction limits
+
+            if (sender == null || !sender.IsActive)
+                throw new InvalidOperationException("Sender account not found, or is inactive.");
+            if (receiver == null || !receiver.IsActive)
+                throw new InvalidOperationException("Recipient account not found, or is inactive.");
+            if (amount > sender.TransactionLimit)
+                throw new InvalidOperationException($"Amount exceeds your account transaction limit ({sender.TransactionLimit} SEK).");
+            if (sender.Balance < amount)
+                throw new InvalidOperationException("Insufficient balance.");
+
+            decimal newSenderBalance = sender.Balance - amount;
+            decimal newReceiverBalance = receiver.Balance + amount;
+
+            await dbConnection.ExecuteAsync("UPDATE BankAccount SET Balance = @Balance WHERE Id = @Id;", new { Balance = newSenderBalance, Id = fromAccountId }, transaction: transactionX);
+            await dbConnection.ExecuteAsync("UPDATE BankAccount SET Balance = @Balance WHERE Id = @Id;", new { Balance = newReceiverBalance, Id = toAccountId }, transaction: transactionX);
+
+            const string insertTransactionXSQL = """
+                INSERT INTO Transaction (ToAccountId, FromAccountId, ExternalAccount, Amount, Message, TimeStamp, IsIncoming, BalanceAtTransaction)
+                VALUES (@ToAccountId, @FromAccountId, NULL, @Amount, @Message, @TimeStamp, @IsIncoming, @BalanceAtTransaction);
+                """;
+
+            DateTime currentTime = DateTime.Now;
+
+            await dbConnection.ExecuteAsync(insertTransactionXSQL, new
+            {
+                ToAccountId = toAccountId,
+                FromAccountId = fromAccountId,
+                Amount = amount,
+                Message = message,
+                TimeStamp = currentTime,
+                IsIncoming = false,
+                BalanceAtTransaction = newSenderBalance
+            }, transaction: transactionX);
+            //Inserting the transaction output for the sender
+
+            await dbConnection.ExecuteAsync(insertTransactionXSQL, new
+            {
+                ToAccountId = toAccountId,
+                FromAccountId = fromAccountId,
+                Amount = amount,
+                Message = message,
+                TimeStamp = currentTime,
+                IsIncoming = true,
+                BalanceAtTransaction = newReceiverBalance
+            }, transaction: transactionX);
+            //Inserting the transaction input for the receiver
+
+            transactionX.Commit();
+        }
+        catch
+        {
+            transactionX.Rollback();
+            throw;
+        }
     }
 }
