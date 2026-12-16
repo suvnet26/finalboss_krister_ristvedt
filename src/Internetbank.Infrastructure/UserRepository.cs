@@ -49,6 +49,7 @@ public class UserRepository : IUserRepository
             VALUES (@AccountId, @UserId, @OwnerSlot);";
 
         using IDbConnection dbConnection = new MySqlConnection(_connectionString);
+        dbConnection.Open();
         using IDbTransaction transaction = dbConnection.BeginTransaction();
 
         try
