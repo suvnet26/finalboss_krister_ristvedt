@@ -30,9 +30,55 @@ public class TransactionRepository : ITransactionRepository
 
     public bool IsBoolTrue(bool boolValue) => throw new NotImplementedException();
 
-    public Task TransferExternalAsync(int fromAccountId, string externalAccountNumber, decimal amount, string message)
+    public async Task TransferExternalAsync(int fromAccountId, string externalAccountNumber, decimal amount, string message)
     {
-        throw new NotImplementedException();
+        using IDbConnection dbConnection = new MySqlConnection(_connectionString);
+        dbConnection.Open();
+        using IDbTransaction transactionX = dbConnection.BeginTransaction();
+
+        try
+        {
+            var sender = await dbConnection.QuerySingleOrDefaultAsync<BankAccount>(
+                "SELECT * FROM BankAccount WHERE Id = @Id FOR UPDATE;",
+                new { Id = fromAccountId }, transaction: transactionX);
+
+            if (sender == null || !sender.IsActive)
+                throw new InvalidOperationException("The senders account not found, or is inactive.");
+            if (amount > sender.TransactionLimit)
+                throw new InvalidOperationException($"Amount exceeds your account transaction limit of ({sender.TransactionLimit} SEK).");
+            if (sender.Balance < amount)
+                throw new InvalidOperationException("Insufficient balance.");
+
+            decimal newSenderBalance = sender.Balance - amount;
+
+            await dbConnection.ExecuteAsync(
+                "UPDATE BankAccount SET Balance = @Balance WHERE Id = @Id;",
+                new { Balance = newSenderBalance, Id = fromAccountId }, transaction: transactionX);
+
+            const string insertTransactionXSQL = """
+                INSERT INTO Transaction (ToAccountId, FromAccountId, ExternalAccount, Amount, Message, TimeStamp, IsIncoming, BalanceAtTransaction)
+                VALUES (NULL, @FromAccountId, @ExternalAccount, @Amount, @Message, @TimeStamp, 0, @BalanceAtTransaction);
+                """;
+
+            DateTime currentTime = DateTime.Now;
+
+            await dbConnection.ExecuteAsync(insertTransactionXSQL, new
+            {
+                FromAccountId = fromAccountId,
+                ExternalAccount = externalAccountNumber,
+                Amount = amount,
+                Message = message,
+                TimeStamp = currentTime,
+                BalanceAtTransaction = newSenderBalance
+            }, transaction: transactionX);
+
+            transactionX.Commit();
+        }
+        catch
+        {
+            transactionX.Rollback();
+            throw;
+        }
     }
 
     public async Task TransferInternalAsync(int fromAccountId, int toAccountId, decimal amount, string message)
