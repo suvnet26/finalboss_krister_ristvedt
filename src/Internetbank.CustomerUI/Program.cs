@@ -5,6 +5,7 @@ using Internetbank.Core.Interfaces;
 using Internetbank.Core.Services;
 using Internetbank.Infrastructure;
 using System;
+using System.Globalization;
 
 class Program
 {
@@ -131,6 +132,64 @@ class Program
                     Pause($"Could not create account: {ex.Message}");
                 }
             }
+        }
+    }
+    static async Task HandleTransferAsync(IBankingService bankingService, int userId)
+    {
+        Console.Clear();
+        Console.WriteLine("--- TRANSFER MONEY ---");
+
+        try
+        {
+            var accounts = (await bankingService.GetUserAccountsAsync(userId)).ToList();
+            if (!accounts.Any())
+            {
+                Pause("You have no accounts to transfer from.");
+                return;
+            }
+
+            Console.WriteLine("Your Accounts:");
+            for (int i = 0; i < accounts.Count; i++)
+            {
+                Console.WriteLine($"{i + 1}. {accounts[i].Name} [{accounts[i].AccountNumber}] - Balance: {accounts[i].Balance} SEK");
+            }
+
+            if (!int.TryParse(Prompt("\nSelect source account (number): "), out int idx) || idx < 1 || idx > accounts.Count)
+            {
+                Pause("Invalid selection.");
+                return;
+            }
+
+            var senderAccount = accounts[idx - 1];
+
+            Console.WriteLine("\nTransfer Type:");
+            Console.WriteLine("1. Internal transfer (to an account in this bank)");
+            Console.WriteLine("2. External transfer (to an external bank/clearing number)");
+            string typeChoice = Prompt("Choice: ");
+            if (typeChoice != "1" && typeChoice != "2")
+            {
+                Pause("Invalid transfer type.");
+                return;
+            }
+
+            bool isExternal = typeChoice == "2";
+            string toAccountNumber = Prompt(isExternal ? "External Account Number: " : "Recipient Account Number: ");
+
+            string amountInput = Prompt("Amount (SEK): ").Replace(',', '.');
+            if (!decimal.TryParse(amountInput, NumberStyles.Number, CultureInfo.InvariantCulture, out decimal amount) || amount <= 0)
+            {
+                Pause("Invalid amount.");
+                return;
+            }//If I died during this exercise, it was partially this ifs fault. And async stuff is fun, but you get too much of it in one day and you no longer want to do the awaiting. :3
+
+            string message = Prompt("Message / Reference: ");
+
+            await bankingService.TransferMoneyAsync(userId, senderAccount.AccountNumber, toAccountNumber, amount, message, isExternal);
+            Pause($"Successfully transferred {amount} SEK to {toAccountNumber}!");
+        }
+        catch (Exception ex)
+        {
+            Pause($"Transfer failed: {ex.Message}");
         }
     }
     static async Task<User?> HandleLoginAsync(IAuthService authService, IUserRepository userRepository)
