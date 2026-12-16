@@ -187,9 +187,10 @@ public class BankAccountRepository : IBankAccountRepository
         }
     }
 
-    public Task<IEnumerable<AccountType>> GetAllAccountTypesAsync()
+public async Task<IEnumerable<AccountType>> GetAllAccountTypesAsync()
     {
-        throw new NotImplementedException();
+        using IDbConnection dbConnection = new MySqlConnection(_connectionString);
+        return await dbConnection.QueryAsync<AccountType>("SELECT Id, Name, TransactionLimit, InterestRate FROM AccountType ORDER BY Id;");
     }
 
     public Task<bool> UserOwnsAccountAsync(int userId, int accountId)
