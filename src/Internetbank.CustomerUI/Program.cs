@@ -19,6 +19,9 @@ class Program
 
         User? currentUser = null;
 
+        // TEMPORARY: Generate hash for test database seeding
+        //File.WriteAllText("../temp_hash.txt", passwordHash.PasswordHashForStorage("Password123!"));
+
         while (true)
         {
             Console.Clear();
