@@ -134,9 +134,16 @@ public class BankAccountRepository : IBankAccountRepository
         throw new NotImplementedException();
     }
 
-    public Task<IEnumerable<BankAccount>> GetAccountsByUserIdAsync(int userId)
+    public async Task<IEnumerable<BankAccount>> GetAccountsByUserIdAsync(int userId)
     {
-        throw new NotImplementedException();
+        using IDbConnection dbConnection = new MySqlConnection(_connectionString);
+        const string executeQuery = """
+            SELECT ba.* FROM BankAccount ba
+            JOIN AccountOwnership ao ON ba.Id = ao.AccountId
+            WHERE ao.UserId = @UserId AND ba.IsActive = 1
+            ORDER BY ba.Id;
+            """;
+        return await dbConnection.QueryAsync<BankAccount>(executeQuery, new { UserId = userId });
     }
 
     public Task<BankAccount?> GetAccountByAccountNumberAsync(string accountNumber)
