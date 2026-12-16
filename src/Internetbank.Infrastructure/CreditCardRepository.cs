@@ -28,7 +28,7 @@ public class CreditCardRepository : ICreditCardRepository
             card.CardNumber,
             ExpiresAt = card.ExpiresAt.ToString("yyyy-MM-dd")
         });
-        card.Id = cardId; //Is this neccessary?
+        card.Id = cardId; //Is this neccessary when I return the cardId of the newly created card only?
         return cardId;
     }
 
