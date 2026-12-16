@@ -58,9 +58,29 @@ public class BankingService : IBankingService
         return card;
     }
 
-    public Task<BankAccount> OpenNewAccountAsync(int userId, string accountName, int accountTypeId)
+    public async Task<BankAccount> OpenNewAccountAsync(int userId, string accountName, int accountTypeId)
     {
-        throw new NotImplementedException();
+        var accountTypes = (await _accountRepo.GetAllAccountTypesAsync()).ToList();
+        var selectedType = accountTypes.FirstOrDefault(type => type.Id == accountTypeId) ?? throw new ArgumentException("Invalid account type selected."); //Read up more on how we use lambda here, mouse over FirstOrDefault gives a good explanation
+
+        var newAccount = new BankAccount
+        {
+            AccountNumber = Random.Shared.NextInt64(1_000_000_000, 9_999_999_999).ToString(),
+            Name = string.IsNullOrWhiteSpace(accountName) ? selectedType.Name : accountName.Trim(),
+            AccountTypeId = accountTypeId,
+            Balance = 0.00m,
+            TransactionLimit = selectedType.TransactionLimit > 0 ? selectedType.TransactionLimit : 25000,
+            IsActive = true
+        };
+
+        var ownership = new AccountOwnership
+        {
+            UserId = userId,
+            OwnerSlot = 1
+        };
+
+        await _accountRepo.CreateAccountWithOwnershipAsync(newAccount, ownership);
+        return newAccount;
     }
 
     public Task TransferMoneyAsync(int userId, string fromAccountNumber, string toAccountNumber, decimal amount, string message, bool isExternal)
