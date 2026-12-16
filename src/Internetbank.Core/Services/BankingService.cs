@@ -33,10 +33,7 @@ public class BankingService : IBankingService
         return await _transactionRepo.GetTransactionsByAccountIdAsync(accountId);
     }
 
-    public Task<string> GetAccountTypeNameAsync(int accountTypeId)
-    {
-        throw new NotImplementedException();
-    }
+    public Task<string> GetAccountTypeNameAsync(int accountTypeId) => Task.FromResult(_accountRepo.GetAccountTypeByAccountId(accountTypeId));
 
     public Task<IEnumerable<AccountType>> GetAvailableAccountTypesAsync()
     {
