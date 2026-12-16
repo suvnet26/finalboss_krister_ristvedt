@@ -247,6 +247,80 @@ class Program
             Pause($"Could not load history: {ex.Message}");
         }
     }
+    static async Task HandleCreditCardsAsync(IBankingService bankingService, int userId)
+    {
+        while (true)
+        {
+            Console.Clear();
+            Console.WriteLine("--- MY CREDIT CARDS ---");
+            var cards = (await bankingService.GetUserCreditCardsAsync(userId)).ToList();
+            var accounts = (await bankingService.GetUserAccountsAsync(userId)).ToList();
+
+            if (!cards.Any())
+            {
+                Console.WriteLine("You have no active credit cards.");
+            }
+            else
+            {
+                foreach (var card in cards)
+                {
+                    var linkedAcc = accounts.FirstOrDefault(a => a.Id == card.AccountId);
+                    string accLabel = linkedAcc != null ? $"{linkedAcc.Name} [{linkedAcc.AccountNumber}]" : $"Account ID {card.AccountId}";
+                    Console.WriteLine($"ID: {card.Id} | Card: {card.CardNumber} | Expires: {card.ExpiresAt:MM/yy} | Linked to: {accLabel}");
+                }
+            }
+
+            Console.WriteLine("\n1. Order a new credit card");
+            Console.WriteLine("2. Cancel / block a credit card");
+            Console.WriteLine("0. Back to main menu");
+            Console.Write("\nChoice: ");
+
+            var choice = Console.ReadLine()?.Trim();
+            if (choice == "0") return;
+
+            try
+            {
+                if (choice == "1")
+                {
+                    if (!accounts.Any())
+                    {
+                        Pause("You need at least one bank account to link a credit card.");
+                        continue;
+                    }
+
+                    Console.WriteLine("\nSelect account to link the card to:");
+                    for (int i = 0; i < accounts.Count; i++)
+                    {
+                        Console.WriteLine($"{i + 1}. {accounts[i].Name} [{accounts[i].AccountNumber}]");
+                    }
+
+                    if (!int.TryParse(Prompt("Choice: "), out int accIdx) || accIdx < 1 || accIdx > accounts.Count)
+                    {
+                        Pause("Invalid selection.");
+                        continue;
+                    }
+
+                    var newCard = await bankingService.IssueCreditCardAsync(userId, accounts[accIdx - 1].Id!.Value);
+                    Pause($"New card issued! Card Number: {newCard.CardNumber}, Expires: {newCard.ExpiresAt:MM/yy}");
+                }
+                else if (choice == "2")
+                {
+                    if (!int.TryParse(Prompt("Enter Card ID to cancel: "), out int cardId))
+                    {
+                        Pause("Invalid Card ID.");
+                        continue;
+                    }
+
+                    await bankingService.CancelCreditCardAsync(userId, cardId);
+                    Pause("Credit card cancelled.");
+                }
+            }
+            catch (Exception ex)
+            {
+                Pause($"Card operation failed: {ex.Message}");
+            }
+        }
+    }
     static async Task<User?> HandleLoginAsync(IAuthService authService, IUserRepository userRepository)
     {
         Console.Clear();
